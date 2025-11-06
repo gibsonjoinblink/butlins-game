@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Butlins - This or That Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #e30613 0%, #ff6b6b 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: #e30613;
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .progress-bar {
+            background: #f0f0f0;
+            height: 8px;
+            width: 100%;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #ffd700, #ffed4e);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .game-area {
+            padding: 40px;
+        }
+
+        .score-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+            color: #333;
+        }
+
+        .score-info span {
+            font-weight: bold;
+            color: #e30613;
+        }
+
+        .question-container {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .question-number {
+            color: #e30613;
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .question {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .instruction {
+            color: #666;
+            font-size: 1em;
+            margin-top: 10px;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .option-card {
+            background: linear-gradient(135deg, #fff 0%, #f8f8f8 100%);
+            border: 3px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .option-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(227, 6, 19, 0.2);
+            border-color: #e30613;
+        }
+
+        .option-card.correct {
+            background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+            border-color: #16a34a;
+            color: white;
+            animation: correctPulse 0.5s ease;
+        }
+
+        .option-card.incorrect {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            border-color: #991b1b;
+            color: white;
+            animation: shake 0.5s ease;
+        }
+
+        .option-card.disabled {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        .option-text {
+            font-size: 1.2em;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .feedback.correct {
+            background: #d1fae5;
+            color: #065f46;
+            border: 2px solid #10b981;
+        }
+
+        .feedback.incorrect {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 2px solid #ef4444;
+        }
+
+        .next-button {
+            display: block;
+            margin: 30px auto 0;
+            padding: 15px 40px;
+            background: #e30613;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .next-button:hover {
+            background: #c10511;
+            transform: scale(1.05);
+        }
+
+        .final-screen {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .final-score {
+            font-size: 3em;
+            color: #e30613;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+
+        .final-message {
+            font-size: 1.5em;
+            color: #333;
+            margin: 20px 0;
+        }
+
+        .restart-button {
+            margin-top: 30px;
+            padding: 15px 40px;
+            background: #e30613;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .restart-button:hover {
+            background: #c10511;
+            transform: scale(1.05);
+        }
+
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .question {
+                font-size: 1.2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎪 This or That</h1>
+            <p>Test Your Butlins Knowledge!</p>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar"></div>
+        </div>
+
+        <div class="game-area" id="gameArea">
+            <!-- Game content will be inserted here -->
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "When did the first Butlins holiday camp open?",
+                optionA: "1936 in Skegness",
+                optionB: "1945 in Bognor Regis",
+                correct: "A",
+                explanation: "The first Butlins holiday camp opened in Skegness on April 11, 1936, and was officially opened by aviator Amy Johnson!"
+            },
+            {
+                question: "What inspired Billy Butlin to create holiday camps?",
+                optionA: "A wonderful trip to Paris",
+                optionB: "Being locked out of his B&B all day on Barry Island",
+                correct: "B",
+                explanation: "Billy was locked out of his accommodation all day by his landlady, which was normal practice at the time. This inspired him to create a better holiday experience!"
+            },
+            {
+                question: "Which famous entertainment staff wear red coats?",
+                optionA: "Redcoats",
+                optionB: "Blue Blazers",
+                correct: "A",
+                explanation: "The famous Redcoats have been entertaining guests since 1938 and continue to be a beloved part of the Butlins experience today!"
+            },
+            {
+                question: "During World War II, what happened to Butlins camps?",
+                optionA: "They were closed completely",
+                optionB: "They were used as military training bases",
+                correct: "B",
+                explanation: "Butlins camps were used by the military during WWII. Skegness became HMS Royal Arthur, and Prince Philip even stayed at Pwllheli!"
+            },
+            {
+                question: "How many Butlins resorts are open today?",
+                optionA: "Three resorts",
+                optionB: "Ten resorts",
+                correct: "A",
+                explanation: "Today there are three Butlins resorts: Skegness, Bognor Regis, and Minehead. At the peak, there were ten camps!"
+            },
+            {
+                question: "What unique transport system did Butlins Skegness have?",
+                optionA: "A helicopter shuttle",
+                optionB: "The UK's first commercial monorail",
+                correct: "B",
+                explanation: "In 1965, Butlins Skegness opened the UK's first commercial monorail system, inspired by Disneyland!"
+            },
+            {
+                question: "What was Billy Butlin's famous slogan from Shakespeare?",
+                optionA: "'Our True Intent Is All For Your Delight'",
+                optionB: "'To Be Or Not To Be At Butlins'",
+                correct: "A",
+                explanation: "This quote from 'A Midsummer Night's Dream' was Billy's favorite slogan, inspired by words he saw on a musical organ!"
+            },
+            {
+                question: "What revolutionary pricing did Butlins pioneer?",
+                optionA: "Pay-per-activity system",
+                optionB: "All-in-one admission with free activities",
+                correct: "B",
+                explanation: "Butlins pioneered all-inclusive holidays in Britain where most activities were free - revolutionary for the time!"
+            },
+            {
+                question: "Which famous bar had a volcano that erupted every hour?",
+                optionA: "The Beachcomber Bar",
+                optionB: "The Tiki Lounge",
+                correct: "A",
+                explanation: "The famous Beachcomber Bars featured Hawaiian beach scenes with waterfalls, bridges, and a volcano that erupted hourly!"
+            },
+            {
+                question: "What record did the French Bar at Filey hold?",
+                optionA: "Most cocktails served in one night",
+                optionB: "The longest bar counter in the UK at 200 feet",
+                correct: "B",
+                explanation: "The French Bar at Filey had the UK's longest bar counter at nearly 200 feet, requiring up to 70 staff to operate!"
+            },
+            {
+                question: "Which famous mascot made his debut in 2003?",
+                optionA: "Billy Bear",
+                optionB: "Bertie Butlin",
+                correct: "A",
+                explanation: "Billy Bear made his debut in 2003 and has been delighting children at Butlins ever since!"
+            },
+            {
+                question: "What exotic location did Butlins try to open in the 1940s?",
+                optionA: "The Bahamas",
+                optionB: "The Canary Islands",
+                correct: "A",
+                explanation: "In the late 1940s, Butlins tried to build a huge resort for 1,000 guests in the Bahamas and even built an airport there!"
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = false;
+
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+
+        const shuffledQuestions = shuffleArray(questions).slice(0, 10);
+
+        function updateProgress() {
+            const progress = (currentQuestion / shuffledQuestions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function displayQuestion() {
+            answered = false;
+            const q = shuffledQuestions[currentQuestion];
+            
+            const html = `
+                <div class="score-info">
+                    <div>Question: <span>${currentQuestion + 1}/${shuffledQuestions.length}</span></div>
+                    <div>Score: <span>${score}</span></div>
+                </div>
+                
+                <div class="question-container">
+                    <div class="question-number">Question ${currentQuestion + 1}</div>
+                    <div class="question">${q.question}</div>
+                    <div class="instruction">Choose the TRUE statement!</div>
+                </div>
+                
+                <div class="options">
+                    <div class="option-card" onclick="checkAnswer('A')">
+                        <div class="option-text">${q.optionA}</div>
+                    </div>
+                    <div class="option-card" onclick="checkAnswer('B')">
+                        <div class="option-text">${q.optionB}</div>
+                    </div>
+                </div>
+                
+                <div id="feedback"></div>
+            `;
+            
+            document.getElementById('gameArea').innerHTML = html;
+            updateProgress();
+        }
+
+        function checkAnswer(choice) {
+            if (answered) return;
+            answered = true;
+            
+            const q = shuffledQuestions[currentQuestion];
+            const cards = document.querySelectorAll('.option-card');
+            const isCorrect = choice === q.correct;
+            
+            cards.forEach((card, index) => {
+                card.classList.add('disabled');
+                const cardChoice = index === 0 ? 'A' : 'B';
+                
+                if (cardChoice === q.correct) {
+                    card.classList.add('correct');
+                } else if (cardChoice === choice && !isCorrect) {
+                    card.classList.add('incorrect');
+                }
+            });
+            
+            if (isCorrect) {
+                score++;
+            }
+            
+            const feedbackHtml = `
+                <div class="feedback ${isCorrect ? 'correct' : 'incorrect'}">
+                    <strong>${isCorrect ? '✓ Correct!' : '✗ Not quite!'}</strong><br>
+                    ${q.explanation}
+                </div>
+                <button class="next-button" onclick="nextQuestion()">
+                    ${currentQuestion < shuffledQuestions.length - 1 ? 'Next Question' : 'See Results'} →
+                </button>
+            `;
+            
+            document.getElementById('feedback').innerHTML = feedbackHtml;
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            
+            if (currentQuestion < shuffledQuestions.length) {
+                displayQuestion();
+            } else {
+                showFinalScreen();
+            }
+        }
+
+        function showFinalScreen() {
+            updateProgress();
+            
+            let message = '';
+            const percentage = (score / shuffledQuestions.length) * 100;
+            
+            if (percentage === 100) {
+                message = "🏆 Perfect Score! You're a Butlins Legend!";
+            } else if (percentage >= 80) {
+                message = "🌟 Excellent! You really know your Butlins history!";
+            } else if (percentage >= 60) {
+                message = "👍 Great job! You've got some serious Butlins knowledge!";
+            } else if (percentage >= 40) {
+                message = "😊 Not bad! Time to plan a visit to learn more!";
+            } else {
+                message = "🎪 Good try! Looks like you need a Butlins holiday to experience it yourself!";
+            }
+            
+            const html = `
+                <div class="final-screen">
+                    <h2 style="color: #e30613; font-size: 2em;">Quiz Complete!</h2>
+                    <div class="final-score">${score}/${shuffledQuestions.length}</div>
+                    <div class="final-message">${message}</div>
+                    <p style="color: #666; margin-top: 20px; font-size: 1.1em;">
+                        You got ${percentage.toFixed(0)}% correct!
+                    </p>
+                    <button class="restart-button" onclick="restartQuiz()">Play Again 🔄</button>
+                    <p style="margin-top: 30px; color: #999;">
+                        Want to experience Butlins for yourself?<br>
+                        Visit <a href="https://www.butlins.com" target="_blank" style="color: #e30613; font-weight: bold;">www.butlins.com</a>
+                    </p>
+                </div>
+            `;
+            
+            document.getElementById('gameArea').innerHTML = html;
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            answered = false;
+            displayQuestion();
+        }
+
+        // Start the game
+        displayQuestion();
+    </script>
+</body>
+</html>
